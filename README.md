@@ -1,69 +1,195 @@
-# Sistema de envio de email
+# Node Send Email Jobs
 
-<table style="width:100%">
-    <thead>
-      <tr>
-        <th></th>
-        <th>Ferramentas</th>
-        <th>Documentação</th>
-      </tr>
-    </thead>
-    <tbody>  
-      <tr>
-        <td><img src="https://walde.co/wp-content/uploads/2016/09/nodejs_logo.png" width="50" alt="Node"></td>
-        <td>Node</td>
-        <td>
-            <a target="_blank" href="https://nodejs.org/en/">https://nodejs.org/en/</a>
-        </td>
-      </tr>
-      <tr>
-        <td><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Typescript_logo_2020.svg/1200px-Typescript_logo_2020.svg.png" width="50" alt="Typescript"></td>
-        <td>Typescript</td>
-        <td>
-            <a target="_blank" href="https://www.typescriptlang.org/">
-                https://www.typescriptlang.org
-            </a>
-        </td>
-      </tr>
-      <tr>
-        <td><img src="https://avatars.githubusercontent.com/u/20165699?s=200&v=4" width="50" alt="Typeorm"></td>
-        <td>Typeorm</td>
-        <td><a target="_blank" href="typeorm.io/">typeorm.io/</a></td>
-      </tr>
-      <tr>
-        <td><img src="https://seeklogo.com/images/I/insomnia-logo-A35E09EB19-seeklogo.com.png" width="50" alt="insomnia"></td>
-        <td>Insomnia</td>
-        <td><a target="_blank" href="https://insomnia.rest/">https://insomnia.rest/</a></td>
-      </tr>    
-    </tbody>
-</table>
+API REST para cadastro e gerenciamento de usuários, categorias e produtos, desenvolvida com Node.js, Express e TypeScript. O projeto segue uma organização baseada em SOLID, com casos de uso separados dos controllers e repositórios; o cadastro de usuário envia um e-mail de boas-vindas pelo Nodemailer usando o Mailtrap.
 
-## Características da aplicação
-* [x] - Arquitetura recomendada: SOLID;
+## O que a API faz
 
+- Cadastra, lista, atualiza e remove usuários.
+- Cadastra, lista, atualiza e remove categorias.
+- Cadastra, lista, atualiza e remove produtos.
+- Persiste os dados com TypeORM e SQLite.
+- Criptografa a senha dos usuários com bcrypt.
+- Envia um e-mail de boas-vindas ao cadastrar um usuário.
+- Disponibiliza documentação Swagger em `/docs`.
+- Inclui Bull, Redis e ioredis nas dependências, mas o processamento por fila ainda não está integrado ao fluxo.
 
-## Objetivo da aplicação
-* [x] - Cadastrar usuário
-* [x] - Atualizar usuários
-* [x] - Listar usuários
-* [x] - Deletar usuários
-* [x] - Enviar email
-* [ ] - Processamento de email em fila (Bull/Redis ainda não está integrado ao fluxo)
-* [ ] - Testes unitários e de integração (não há testes no projeto atualmente)
-* [ ] - CI/CD (não há workflow configurado atualmente)
+## Stack
 
-<!-- ## Comandos de execução
+- **Node.js** e **TypeScript**
+- **Express** para a API HTTP e **CORS** para habilitar requisições cross-origin
+- **TypeORM** para entidades, repositórios e migrations
+- **SQLite** como banco de dados configurado no projeto
+- **bcrypt** para criptografia de senhas
+- **Nodemailer** e **Mailtrap** para envio de e-mail
+- **Jest** para testes
+- **Swagger UI** para documentação em `/docs`
+- **Bull/Redis** como dependências futuras para processamento em fila
 
-- Para iniciar o projeto pela primeira vez, execute:
+## Estrutura do projeto
+
+```text
+.
+├── src/
+│   ├── database/
+│   │   ├── database.sqlite         # Banco SQLite usado pelo projeto
+│   │   ├── migrations/             # Migrations do TypeORM
+│   │   └── index.ts                # Inicialização da conexão
+│   ├── modules/
+│   │   ├── users/
+│   │   ├── categories/
+│   │   └── products/
+│   │       ├── entities/           # Entidades TypeORM
+│   │       ├── repositories/       # Contratos e implementação dos repositórios
+│   │       ├── routes/             # Rotas HTTP
+│   │       └── useCases/           # Casos de uso e controllers
+│   ├── providers/
+│   │   ├── IMailProvider.ts        # Contrato de envio de e-mail
+│   │   └── implementations/
+│   │       └── MailtrapProvider.ts
+│   ├── routes/
+│   │   └── index.ts                # Registro das rotas dos módulos
+│   ├── swagger.json
+│   └── server.ts
+├── .env.example
+├── ormconfig.ts
+├── nodemon.json
+├── package.json
+└── tsconfig.json
 ```
-    docker-compose up -d --build
-```
-- Após o 1º build, poderá está executando sem a flag --build
-```
-    docker-compose up -d
-```
-- Para derrubar os container, execute:
-```
-    docker-compose down
-``` -->
 
+A conexão do TypeORM é definida em `ormconfig.ts`. As entidades e migrations são carregadas a partir de `src/modules/**/entities` e `src/database/migrations`.
+
+## Requisitos
+
+- Node.js 16 ou superior
+- npm
+- Conta ou sandbox do Mailtrap para receber os e-mails
+
+## Configuração local
+
+Instale as dependências e crie o arquivo de ambiente:
+
+```bash
+npm install
+cp .env.example .env
+```
+
+Exemplo de configuração:
+
+```env
+DB_CONN=sqlite
+DB_NAME=src/database/database.sqlite
+
+MAIL_USERNAME=seu_usuario_mailtrap
+MAIL_PASSWORD=sua_senha_mailtrap
+```
+
+As variáveis `DB_CONN` e `DB_NAME` configuram a conexão declarada em `ormconfig.ts`. Para usar o SQLite existente, `DB_CONN=sqlite` e `DB_NAME=src/database/database.sqlite`.
+
+Execute as migrations:
+
+```bash
+npm run typeorm migration:run
+```
+
+Inicie a API em modo de desenvolvimento:
+
+```bash
+npm run dev
+```
+
+Por padrão, o servidor usa a porta `3333`. A documentação Swagger fica disponível em `http://localhost:3333/docs`.
+
+## Docker
+
+Este repositório não possui `Dockerfile` nem `docker-compose.yml`; a execução atual não está configurada em container. Para executar localmente, siga os passos da seção **Configuração local**.
+
+## Endpoint
+
+Todas as rotas são públicas e recebem ou retornam JSON.
+
+### Usuários
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/users` | Lista os usuários |
+| `POST` | `/users` | Cadastra um usuário e envia o e-mail de boas-vindas |
+| `PUT` | `/users/:id` | Atualiza um usuário |
+| `DELETE` | `/users/:id` | Remove um usuário |
+
+Exemplo de cadastro:
+
+```http
+POST /users
+Content-Type: application/json
+
+{
+  "name": "Raycon Lima",
+  "email": "raycon@example.com",
+  "password": "minha-senha"
+}
+```
+
+Um usuário com o mesmo e-mail não pode ser cadastrado novamente. A senha é armazenada com hash bcrypt e não é selecionada nas consultas por padrão.
+
+### Categorias
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/categories` | Lista as categorias |
+| `POST` | `/categories` | Cadastra uma categoria |
+| `PUT` | `/categories/:id` | Atualiza uma categoria |
+| `DELETE` | `/categories/:id` | Remove uma categoria |
+
+Exemplo:
+
+```json
+{
+  "name": "Informática",
+  "description": "Produtos de informática"
+}
+```
+
+### Produtos
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/products` | Lista os produtos |
+| `POST` | `/products` | Cadastra um produto |
+| `PUT` | `/products/:id` | Atualiza um produto |
+| `DELETE` | `/products/:id` | Remove um produto |
+
+Exemplo:
+
+```json
+{
+  "name": "Notebook",
+  "price": 3500,
+  "description": "Notebook para trabalho",
+  "category": {
+    "id": "uuid-da-categoria"
+  }
+}
+```
+
+Em geral, erros de validação ou regras de negócio são retornados pelo controller com `400 Bad Request` e corpo `{ "message": "..." }`. Respostas de criação podem usar `201 Created`.
+
+## Testes
+
+O comando configurado é:
+
+```bash
+npm test
+```
+
+Atualmente, não há arquivos de teste unitário ou de integração no repositório. As dependências Jest, ts-jest e Supertest estão disponíveis, mas nenhuma suíte foi adicionada.
+
+## Decisões técnicas
+
+- `Create`, `Update`, `Destroy` e `List` estão organizados como casos de uso independentes da implementação HTTP.
+- Controllers concentram a leitura da requisição e a resposta, mantendo a regra de negócio nos use cases.
+- Repositórios são abstraídos por interfaces, permitindo trocar a implementação sem alterar o use case.
+- A entidade `User` usa UUID, valida duplicidade por e-mail e aplica hash à senha antes de persistir.
+- O cadastro cria o usuário antes de chamar `MailtrapProvider`; portanto, uma falha no provedor de e-mail pode resultar em erro após a persistência.
+- `MailtrapProvider` usa diretamente `smtp.mailtrap.io` na porta `2525`.
+- Bull/Redis estão configurados apenas como dependências ou código comentado; nenhum job ou fila está ativo no fluxo atual.
