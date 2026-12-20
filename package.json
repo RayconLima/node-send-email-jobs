@@ -1,14 +1,22 @@
 {
    "name": "api_solid",
    "version": "1.0.0",
-   "description": "",
+   "description": "API REST de usuários, categorias e produtos com envio de e-mails, construída com Node.js, Express e TypeScript.",
    "main": "index.js",
    "scripts": {
       "test": "jest",
       "dev": "nodemon src/server.ts",
       "typeorm": "ts-node-dev ./node_modules/.bin/typeorm"
    },
-   "keywords": [],
+   "keywords": [
+      "nodejs",
+      "express",
+      "typescript",
+      "typeorm",
+      "bull",
+      "redis",
+      "solid"
+   ],
    "author": "",
    "license": "ISC",
    "dependencies": {

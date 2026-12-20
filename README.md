@@ -48,9 +48,9 @@
 * [x] - Listar usuários
 * [x] - Deletar usuários
 * [x] - Enviar email
-* [ ] - Processamento de email em fila
-* [ ] - Testes unitários e de integração
-* [ ] - CI/CD
+* [ ] - Processamento de email em fila (Bull/Redis ainda não está integrado ao fluxo)
+* [ ] - Testes unitários e de integração (não há testes no projeto atualmente)
+* [ ] - CI/CD (não há workflow configurado atualmente)
 
 <!-- ## Comandos de execução
 
