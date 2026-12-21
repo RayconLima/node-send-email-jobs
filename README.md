@@ -102,7 +102,30 @@ Por padrão, o servidor usa a porta `3333`. A documentação Swagger fica dispon
 
 ## Docker
 
-Este repositório não possui `Dockerfile` nem `docker-compose.yml`; a execução atual não está configurada em container. Para executar localmente, siga os passos da seção **Configuração local**.
+Crie o arquivo `.env` a partir do exemplo e ajuste as credenciais do Mailtrap, se quiser testar o envio de e-mail:
+
+```bash
+cp .env.example .env
+```
+
+As credenciais e o nome do banco PostgreSQL podem ser alterados pelas variáveis `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB` no `.env`. Os valores do exemplo são somente para desenvolvimento local.
+
+Construa a imagem e inicie a API, o PostgreSQL e o Redis:
+
+```bash
+docker compose up --build
+```
+
+O Compose aguarda os serviços de banco e cache ficarem saudáveis e executa as migrations antes de iniciar a API. Endereços locais:
+
+- API: `http://localhost:3333`
+- Swagger: `http://localhost:3333/docs`
+- PostgreSQL: `localhost:5432`
+- Redis: `localhost:6379`
+
+Os dados do PostgreSQL e do Redis são mantidos em volumes Docker. Para parar os serviços, use `Ctrl+C` e execute `docker compose down`. Para apagar também os dados persistidos, execute `docker compose down -v`.
+
+O cadastro de usuário ainda envia e-mail diretamente; Bull/Redis está disponível no ambiente, mas não há processamento de jobs integrado ao fluxo da aplicação.
 
 ## Endpoint
 

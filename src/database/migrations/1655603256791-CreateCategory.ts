@@ -9,7 +9,7 @@ export class CreateCategory1655603256791 implements MigrationInterface {
                 columns: [
                     {
                         name:"id",
-                        type:"uniqueidentifier",
+                        type:"uuid",
                         isPrimary:true,
                         generationStrategy:"uuid"
                     },

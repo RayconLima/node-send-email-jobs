@@ -9,7 +9,7 @@ export class CreateProduct1655647215702 implements MigrationInterface {
                 columns: [
                     {
                         name:"id",
-                        type:"uniqueidentifier",
+                        type:"uuid",
                         isPrimary:true,
                         generationStrategy:"uuid"
                     },
@@ -22,8 +22,8 @@ export class CreateProduct1655647215702 implements MigrationInterface {
                         type:"decimal"
                     },
                     {
-                        name:"category",
-                        type:"varchar"
+                        name:"categoryId",
+                        type:"uuid"
                     },
                     {
                         name:"description",
@@ -37,7 +37,8 @@ export class CreateProduct1655647215702 implements MigrationInterface {
         await queryRunner.createForeignKey(
             "products", 
             new TableForeignKey({
-                columnNames:["category"],
+                name: "FK_products_category",
+                columnNames:["categoryId"],
                 referencedColumnNames:["id"],
                 referencedTableName:"categories"
             })
@@ -45,7 +46,7 @@ export class CreateProduct1655647215702 implements MigrationInterface {
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.dropForeignKey("products","category");
+        await queryRunner.dropForeignKey("products","FK_products_category");
         await queryRunner.dropTable('products');
     }
 

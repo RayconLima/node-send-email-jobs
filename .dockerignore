@@ -1,0 +1,6 @@
+.env
+.git
+.gitignore
+node_modules
+src/database/*.sqlite
+npm-debug.log

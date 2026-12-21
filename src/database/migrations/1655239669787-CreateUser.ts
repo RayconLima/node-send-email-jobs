@@ -9,7 +9,7 @@ export class CreateUser1655239669787 implements MigrationInterface {
                 columns: [
                     {
                         name:"id",
-                        type:"uniqueidentifier",
+                        type:"uuid",
                         isPrimary:true,
                         generationStrategy:"uuid"
                     },
