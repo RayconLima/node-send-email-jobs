@@ -6,6 +6,7 @@
    "scripts": {
       "test": "jest",
       "dev": "nodemon src/server.ts",
+      "queue:mail": "ts-node src/queues/processMailQueue.ts",
       "typeorm": "ts-node-dev ./node_modules/.bin/typeorm"
    },
    "keywords": [
@@ -20,6 +21,7 @@
    "author": "",
    "license": "ISC",
    "dependencies": {
+      "@bull-board/api": "^3.11.1",
       "@bull-board/express": "^3.11.1",
       "@types/bull": "^3.15.8",
       "bcrypt": "^5.0.1",

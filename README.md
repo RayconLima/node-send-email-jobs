@@ -1,29 +1,31 @@
 # Node Send Email Jobs
 
-API REST para cadastro e gerenciamento de usuários, categorias e produtos, desenvolvida com Node.js, Express e TypeScript. O projeto segue uma organização baseada em SOLID, com casos de uso separados dos controllers e repositórios; o cadastro de usuário envia um e-mail de boas-vindas pelo Nodemailer usando o Mailtrap.
+API REST para cadastro e gerenciamento de usuários, categorias e produtos, desenvolvida com Node.js, Express e TypeScript. O projeto segue uma organização baseada em SOLID, com casos de uso separados dos controllers e repositórios; o cadastro de usuário enfileira um e-mail de boas-vindas, enviado pelo Nodemailer usando o Mailtrap quando a fila é processada.
 
 ## O que a API faz
 
 - Cadastra, lista, atualiza e remove usuários.
 - Cadastra, lista, atualiza e remove categorias.
 - Cadastra, lista, atualiza e remove produtos.
-- Persiste os dados com TypeORM e SQLite.
+- Persiste os dados com TypeORM; usa SQLite na execução local e PostgreSQL no Docker Compose.
 - Criptografa a senha dos usuários com bcrypt.
-- Envia um e-mail de boas-vindas ao cadastrar um usuário.
+- Enfileira um e-mail de boas-vindas no Redis ao cadastrar um usuário.
+- Processa os e-mails pendentes sob demanda pelo comando `npm run queue:mail`.
+- Disponibiliza o painel Bull Board em `/admin/queues` para acompanhar a fila.
 - Disponibiliza documentação Swagger em `/docs`.
-- Inclui Bull, Redis e ioredis nas dependências, mas o processamento por fila ainda não está integrado ao fluxo.
 
 ## Stack
 
 - **Node.js** e **TypeScript**
 - **Express** para a API HTTP e **CORS** para habilitar requisições cross-origin
 - **TypeORM** para entidades, repositórios e migrations
-- **SQLite** como banco de dados configurado no projeto
+- **SQLite** local e **PostgreSQL** no Docker Compose
 - **bcrypt** para criptografia de senhas
 - **Nodemailer** e **Mailtrap** para envio de e-mail
 - **Jest** para testes
 - **Swagger UI** para documentação em `/docs`
-- **Bull/Redis** como dependências futuras para processamento em fila
+- **Bull** e **Redis** para enfileirar e processar e-mails
+- **Bull Board** para acompanhar o estado da fila
 
 ## Estrutura do projeto
 
@@ -44,8 +46,13 @@ API REST para cadastro e gerenciamento de usuários, categorias e produtos, dese
 │   │       └── useCases/           # Casos de uso e controllers
 │   ├── providers/
 │   │   ├── IMailProvider.ts        # Contrato de envio de e-mail
+│   │   ├── IMailQueueProvider.ts   # Contrato para enfileirar mensagens
 │   │   └── implementations/
+│   │       ├── BullMailQueueProvider.ts
 │   │       └── MailtrapProvider.ts
+│   ├── queues/
+│   │   ├── mailQueue.ts            # Fila Bull no Redis
+│   │   └── processMailQueue.ts     # Processador executado pelo comando
 │   ├── routes/
 │   │   └── index.ts                # Registro das rotas dos módulos
 │   ├── swagger.json
@@ -120,12 +127,19 @@ O Compose aguarda os serviços de banco e cache ficarem saudáveis e executa as 
 
 - API: `http://localhost:3333`
 - Swagger: `http://localhost:3333/docs`
+- Painel da fila: `http://localhost:3333/admin/queues`
 - PostgreSQL: `localhost:5432`
 - Redis: `localhost:6379`
 
-Os dados do PostgreSQL e do Redis são mantidos em volumes Docker. Para parar os serviços, use `Ctrl+C` e execute `docker compose down`. Para apagar também os dados persistidos, execute `docker compose down -v`.
+Após cadastrar usuários pela API, processe os e-mails pendentes com:
 
-O cadastro de usuário ainda envia e-mail diretamente; Bull/Redis está disponível no ambiente, mas não há processamento de jobs integrado ao fluxo da aplicação.
+```bash
+docker compose exec app npm run queue:mail
+```
+
+Também é possível executar `npm run queue:mail` na máquina host, com Redis acessível em `REDIS_HOST` e `REDIS_PORT` no `.env`.
+
+Os dados do PostgreSQL e do Redis são mantidos em volumes Docker. Para parar os serviços, use `Ctrl+C` e execute `docker compose down`. Para apagar também os dados persistidos, execute `docker compose down -v`.
 
 ## Endpoint
 
@@ -136,7 +150,7 @@ Todas as rotas são públicas e recebem ou retornam JSON.
 | Método | Rota | Descrição |
 |---|---|---|
 | `GET` | `/users` | Lista os usuários |
-| `POST` | `/users` | Cadastra um usuário e envia o e-mail de boas-vindas |
+| `POST` | `/users` | Cadastra um usuário e enfileira o e-mail de boas-vindas |
 | `PUT` | `/users/:id` | Atualiza um usuário |
 | `DELETE` | `/users/:id` | Remove um usuário |
 
@@ -213,6 +227,7 @@ Atualmente, não há arquivos de teste unitário ou de integração no repositó
 - Controllers concentram a leitura da requisição e a resposta, mantendo a regra de negócio nos use cases.
 - Repositórios são abstraídos por interfaces, permitindo trocar a implementação sem alterar o use case.
 - A entidade `User` usa UUID, valida duplicidade por e-mail e aplica hash à senha antes de persistir.
-- O cadastro cria o usuário antes de chamar `MailtrapProvider`; portanto, uma falha no provedor de e-mail pode resultar em erro após a persistência.
+- O cadastro persiste o usuário e depois enfileira a mensagem no Redis; o envio SMTP acontece quando o comando `npm run queue:mail` é executado.
+- Se a conexão com Redis falhar após persistir o usuário, a requisição de cadastro pode retornar erro embora o usuário já tenha sido criado.
 - `MailtrapProvider` usa diretamente `smtp.mailtrap.io` na porta `2525`.
-- Bull/Redis estão configurados apenas como dependências ou código comentado; nenhum job ou fila está ativo no fluxo atual.
+- A fila tenta processar cada e-mail até três vezes, com espera exponencial entre tentativas; jobs concluídos são removidos. Jobs que esgotam as tentativas permanecem no Redis como falhos e não são incluídos automaticamente em execuções futuras do comando.

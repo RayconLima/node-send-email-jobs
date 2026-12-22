@@ -1,16 +1,14 @@
-// import { QueueProvider } from "../../../../providers/implementations/QueueProvider";
-import { MailtrapProvider } from "../../../../providers/implementations/MailtrapProvider";
+import { BullMailQueueProvider } from "../../../../providers/implementations/BullMailQueueProvider";
 import { UserRepository } from "../../repositories/implementations/UserRepository";
 import { CreateUserController } from "./CreateUserController";
 import { CreateUserUseCase } from "./CreateUserUseCase";
 
-const mailtrapMailProvider  = new MailtrapProvider();
-// const queueProvider         = new QueueProvider({});
+const mailQueueProvider = new BullMailQueueProvider();
 
 export default (): CreateUserController => {
     const userRepository        = new UserRepository();
 
-    const createUserUseCase     = new CreateUserUseCase(userRepository, mailtrapMailProvider);
+    const createUserUseCase     = new CreateUserUseCase(userRepository, mailQueueProvider);
 
     const createUserController  = new CreateUserController(createUserUseCase);
 
