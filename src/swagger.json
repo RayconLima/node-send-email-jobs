@@ -1,95 +1,589 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "User Registration",
-        "description": "API para criação de usuários",
+        "title": "Node Send Email Jobs API",
+        "description": "API para gerenciamento de usuários, categorias e produtos. O cadastro de usuários enfileira e-mails de boas-vindas.",
         "version": "1.0.0",
-        "contact":{
-            "email":"alimadeoliveiranatalia@gmail.com"
+        "contact": {
+            "email": "alimadeoliveiranatalia@gmail.com"
         }
     },
-    "paths":{
+    "servers": [
+        {
+            "url": "http://localhost:3333"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Users",
+            "description": "Gerenciamento de usuários"
+        },
+        {
+            "name": "Categories",
+            "description": "Gerenciamento de categorias"
+        },
+        {
+            "name": "Products",
+            "description": "Gerenciamento de produtos"
+        }
+    ],
+    "paths": {
         "/users": {
-            "post": {
-                "tags":["Users"],
-                "sumary": "Criar um novo Usuário",
-                "description": "Criar um usuario",
-                "requestBody": {
-                    "content": {
-                        "application/json" : {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "description": "Nome do Usuário",
-                                        "type":"string"
-                                    },
-                                    "email": {
-                                        "description":"Email do Usuário",
-                                        "type":"string"
-                                    },
-                                    "password": {
-                                        "description":"Senha do Usuário",
-                                        "type":"string"
-                                    }
-                                },
-                                "example": {
-                                    "name": "Your Username",
-                                    "email":"seu_email@mail.com",
-                                    "password":"trtrtrtrtrrtrtr"
-                                }
-                            }
-                        }
-                    }
-                },
+            "get": {
+                "tags": ["Users"],
+                "summary": "Listar usuários",
                 "responses": {
-                    "201": {
-                        "description": "Usuário criado com sucesso",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type":"object",
-                                    "properties": {
-                                        "name": {
-                                            "type":"string"
-                                        },
-                                        "email": {
-                                            "type":"string"
-                                        },
-                                        "senha": {
-                                            "type":"string"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description":"User Alreay Exists",
+                    "200": {
+                        "description": "Lista de usuários. O campo password não é retornado nesta rota.",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "error": {
-                                                "type":"string"
-                                            }
-                                        },
-                                        "example": {
-                                            "error": "Email Already Exists!"
-                                        }
+                                        "$ref": "#/components/schemas/UserListItem"
                                     }
                                 }
                             }
                         }
-
                     }
-                    
                 }
-            }            
-        }  
-        
+            },
+            "post": {
+                "tags": ["Users"],
+                "summary": "Cadastrar usuário",
+                "description": "Cria o usuário e enfileira um e-mail de boas-vindas. O envio acontece quando a fila é processada.",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/UserInput"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Usuário criado e e-mail de boas-vindas enfileirado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    }
+                }
+            }
+        },
+        "/users/{id}": {
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/Id"
+                }
+            ],
+            "put": {
+                "tags": ["Users"],
+                "summary": "Atualizar usuário",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/UserInput"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Usuário atualizado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserUpdateResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["Users"],
+                "summary": "Remover usuário",
+                "responses": {
+                    "201": {
+                        "$ref": "#/components/responses/DeleteSuccess"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    }
+                }
+            }
+        },
+        "/categories": {
+            "get": {
+                "tags": ["Categories"],
+                "summary": "Listar categorias",
+                "responses": {
+                    "200": {
+                        "description": "Lista de categorias.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Category"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Categories"],
+                "summary": "Criar categoria",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/CategoryInput"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Categoria criada.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Category"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    }
+                }
+            }
+        },
+        "/categories/{id}": {
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/Id"
+                }
+            ],
+            "put": {
+                "tags": ["Categories"],
+                "summary": "Atualizar categoria",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/CategoryInput"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Categoria atualizada.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CategoryInput"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["Categories"],
+                "summary": "Remover categoria",
+                "responses": {
+                    "201": {
+                        "$ref": "#/components/responses/DeleteSuccess"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    }
+                }
+            }
+        },
+        "/products": {
+            "get": {
+                "tags": ["Products"],
+                "summary": "Listar produtos",
+                "responses": {
+                    "200": {
+                        "description": "Lista de produtos.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Product"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["Products"],
+                "summary": "Criar produto",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/ProductInput"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Produto criado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Product"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    }
+                }
+            }
+        },
+        "/products/{id}": {
+            "parameters": [
+                {
+                    "$ref": "#/components/parameters/Id"
+                }
+            ],
+            "put": {
+                "tags": ["Products"],
+                "summary": "Atualizar produto",
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/ProductInput"
+                },
+                "responses": {
+                    "201": {
+                        "description": "Produto atualizado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductUpdateResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    }
+                }
+            },
+            "delete": {
+                "tags": ["Products"],
+                "summary": "Remover produto",
+                "responses": {
+                    "201": {
+                        "$ref": "#/components/responses/DeleteSuccess"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/BadRequest"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "parameters": {
+            "Id": {
+                "name": "id",
+                "in": "path",
+                "required": true,
+                "description": "UUID do registro.",
+                "schema": {
+                    "type": "string",
+                    "format": "uuid"
+                }
+            }
+        },
+        "requestBodies": {
+            "UserInput": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/UserInput"
+                        },
+                        "example": {
+                            "name": "Ana Silva",
+                            "email": "ana@example.com",
+                            "password": "senha-segura"
+                        }
+                    }
+                }
+            },
+            "CategoryInput": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/CategoryInput"
+                        },
+                        "example": {
+                            "name": "Informática",
+                            "description": "Produtos de informática"
+                        }
+                    }
+                }
+            },
+            "ProductInput": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ProductInput"
+                        },
+                        "example": {
+                            "name": "Notebook",
+                            "price": 3500,
+                            "description": "Notebook para trabalho",
+                            "category": {
+                                "id": "uuid-da-categoria"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "responses": {
+            "BadRequest": {
+                "description": "Erro de validação ou regra de negócio.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        },
+                        "example": {
+                            "message": "User already exists."
+                        }
+                    }
+                }
+            },
+            "DeleteSuccess": {
+                "description": "Registro removido. A resposta contém a propriedade msg.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/DeleteResult"
+                        }
+                    }
+                }
+            }
+        },
+        "schemas": {
+            "UserInput": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Ana Silva"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "ana@example.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "senha-segura"
+                    }
+                }
+            },
+            "User": {
+                "type": "object",
+                "required": ["id", "name", "email", "password"],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "Hash bcrypt retornado pelo endpoint de criação."
+                    }
+                }
+            },
+            "UserListItem": {
+                "type": "object",
+                "required": ["id", "name", "email"],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    }
+                }
+            },
+            "UserUpdateResult": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "Hash bcrypt da nova senha."
+                    }
+                }
+            },
+            "CategoryInput": {
+                "type": "object",
+                "required": ["name", "description"],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Informática"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Produtos de informática"
+                    }
+                }
+            },
+            "Category": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CategoryInput"
+                    },
+                    {
+                        "type": "object",
+                        "required": ["id"],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                ]
+            },
+            "ProductInput": {
+                "type": "object",
+                "required": ["name", "price", "description", "category"],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Notebook"
+                    },
+                    "price": {
+                        "type": "number",
+                        "example": 3500
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Notebook para trabalho"
+                    },
+                    "category": {
+                        "type": "object",
+                        "required": ["id"],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                }
+            },
+            "Product": {
+                "type": "object",
+                "required": ["id", "name", "price", "description"],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "number"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "object",
+                        "description": "Relação com a categoria, quando carregada pelo repositório.",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "ProductUpdateResult": {
+                "type": "object",
+                "required": ["name", "price", "description", "category"],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "number"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "object",
+                        "required": ["id"],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid"
+                            }
+                        }
+                    }
+                }
+            },
+            "Error": {
+                "type": "object",
+                "required": ["message"],
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "User already exists."
+                    }
+                }
+            },
+            "DeleteResult": {
+                "type": "object",
+                "required": ["msg"],
+                "properties": {
+                    "msg": {
+                        "type": "string",
+                        "description": "Mensagem de confirmação retornada pelo controller."
+                    }
+                }
+            }
+        }
     }
 }

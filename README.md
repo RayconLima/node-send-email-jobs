@@ -35,6 +35,8 @@ API REST para cadastro e gerenciamento de usuários, categorias e produtos, dese
 │   ├── database/
 │   │   ├── database.sqlite         # Banco SQLite usado pelo projeto
 │   │   ├── migrations/             # Migrations do TypeORM
+│   │   ├── seeders/
+│   │   │   └── UserSeeder.ts       # Cria usuários de demonstração e enfileira boas-vindas
 │   │   └── index.ts                # Inicialização da conexão
 │   ├── modules/
 │   │   ├── users/
@@ -131,11 +133,41 @@ O Compose aguarda os serviços de banco e cache ficarem saudáveis e executa as 
 - PostgreSQL: `localhost:5432`
 - Redis: `localhost:6379`
 
+### Swagger UI
+
+A interface Swagger lista os endpoints disponíveis para usuários, categorias e produtos:
+
+![Swagger UI com os endpoints de usuários, categorias e produtos](screenshots/screenshot_swagger_node_send_mails_1.png)
+
+![Swagger UI com os endpoints de categorias e produtos](screenshots/screenshot_swagger_node_send_mails_0.png)
+
+Com os serviços em execução, abra um shell no container da aplicação para rodar comandos manualmente:
+
+```bash
+docker compose exec app bash
+# ou
+docker compose exec app sh
+```
+
+Saia do shell com `exit`. Os comandos também podem ser executados sem abrir uma sessão interativa, por exemplo `docker compose exec app npm run queue:mail`.
+
 Após cadastrar usuários pela API, processe os e-mails pendentes com:
 
 ```bash
 docker compose exec app npm run queue:mail
 ```
+
+Para criar os usuários de demonstração e processar os e-mails em seguida:
+
+```bash
+docker compose exec app npm run seed:users-and-send-mail
+```
+
+O seeder cria três usuários de demonstração, ignora os que já existem e enfileira uma mensagem de boas-vindas para cada novo usuário. Para apenas popular os usuários e deixar os e-mails pendentes, execute `docker compose exec app npm run seed:users`.
+
+O painel Bull Board permite acompanhar os e-mails na fila:
+
+![Painel Bull Board acompanhando o processamento de um e-mail](screenshots/bull_dashboard.png)
 
 Também é possível executar `npm run queue:mail` na máquina host, com Redis acessível em `REDIS_HOST` e `REDIS_PORT` no `.env`.
 
