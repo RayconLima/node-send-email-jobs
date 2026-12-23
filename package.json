@@ -5,11 +5,33 @@
    "main": "index.js",
    "scripts": {
       "test": "jest",
+      "build": "tsc -p tsconfig.build.json",
       "dev": "nodemon src/server.ts",
       "queue:mail": "ts-node src/queues/processMailQueue.ts",
       "seed:users": "ts-node src/database/seeders/UserSeeder.ts",
       "seed:users-and-send-mail": "npm run seed:users && npm run queue:mail",
       "typeorm": "ts-node-dev ./node_modules/.bin/typeorm"
+   },
+   "jest": {
+      "testEnvironment": "node",
+      "transform": {
+         "^.+\\.tsx?$": [
+            "@swc/jest",
+            {
+               "jsc": {
+                  "parser": {
+                     "syntax": "typescript",
+                     "decorators": true
+                  },
+                  "transform": {
+                     "legacyDecorator": true,
+                     "decoratorMetadata": true
+                  },
+                  "target": "es2021"
+               }
+            }
+         ]
+      }
    },
    "keywords": [
       "nodejs",

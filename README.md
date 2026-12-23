@@ -243,15 +243,18 @@ Exemplo:
 
 Em geral, erros de validação ou regras de negócio são retornados pelo controller com `400 Bad Request` e corpo `{ "message": "..." }`. Respostas de criação podem usar `201 Created`.
 
-## Testes
+## Testes e build
 
-O comando configurado é:
+Execute os testes unitários e compile o projeto com:
 
 ```bash
 npm test
+npm run build
 ```
 
-Atualmente, não há arquivos de teste unitário ou de integração no repositório. As dependências Jest, ts-jest e Supertest estão disponíveis, mas nenhuma suíte foi adicionada.
+Os testes não precisam de Docker ou Redis: dependências externas são substituídas por mocks. O build TypeScript gera os arquivos em `build/`.
+
+O GitHub Actions executa `npm ci`, os testes e o build em Node.js 20 a cada push e pull request.
 
 ## Decisões técnicas
 
